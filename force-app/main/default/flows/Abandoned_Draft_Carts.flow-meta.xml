@@ -1,25 +1,75 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
-        <name>Abandoned_Cart_notification_to_Customer</name>
-        <label>Abandoned Cart notification to Customer</label>
+        <name>Send_Abandoned_Cart_Email</name>
+        <label>Send Abandoned Cart Email</label>
         <locationX>50</locationX>
-        <locationY>468</locationY>
-        <actionName>Cart__c.Abandoned_cart_notification_to_customer</actionName>
-        <actionType>emailAlert</actionType>
+        <locationY>684</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
-            <name>SObjectRowId</name>
+            <name>senderType</name>
             <value>
-                <elementReference>$Record.Id</elementReference>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <stringValue>DefaultWorkflowUser</stringValue>
             </value>
         </inputParameters>
+        <inputParameters>
+            <name>useEmailTemplate</name>
+            <value>
+                <stringValue>True</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailTemplateName</name>
+            <value>
+                <elementReference
+        >Get_Abandoned_Cart_Template.Id</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientId</name>
+            <value>
+                <elementReference
+        >$Record.Customer_User__r.ContactId</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+        <versionString>3.0.1</versionString>
     </actionCalls>
     <apiVersion>58.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <name>Has_Customer_Contact</name>
+        <label>Has Customer Contact</label>
+        <locationX>182</locationX>
+        <locationY>468</locationY>
+        <defaultConnectorLabel>No Contact</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference
+        >$Record.Customer_User__r.ContactId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Abandoned_Cart_Template</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
     <decisions>
         <name>Is_Cart_Created_Date_Equal_Yesterday</name>
         <label>Is Cart Created Date Equal Yesterday</label>
-        <locationX>182</locationX>
+        <locationX>336</locationX>
         <locationY>252</locationY>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
@@ -44,7 +94,8 @@
         <dataType>Date</dataType>
         <expression>TODAY() -1</expression>
     </formulas>
-    <interviewLabel>Abandoned Draft Carts {!$Flow.CurrentDateTime}</interviewLabel>
+    <interviewLabel
+  >Abandoned Draft Carts {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Abandoned Draft Carts</label>
     <processMetadataValues>
         <name>BuilderType</name>
@@ -65,13 +116,35 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Abandoned_Cart_Template</name>
+        <label>Get Abandoned Cart Template</label>
+        <locationX>50</locationX>
+        <locationY>576</locationY>
+        <assignNullValuesIfNoRecordsFound
+    >false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Send_Abandoned_Cart_Email</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Abandoned_Cart_Notification</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>EmailTemplate</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordUpdates>
         <name>Set_Is_Abandoned_True</name>
         <label>Set Is Abandoned=True</label>
-        <locationX>50</locationX>
+        <locationX>182</locationX>
         <locationY>360</locationY>
         <connector>
-            <targetReference>Abandoned_Cart_notification_to_Customer</targetReference>
+            <targetReference>Has_Customer_Contact</targetReference>
         </connector>
         <inputAssignments>
             <field>Is_Abandoned__c</field>
@@ -82,10 +155,11 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>56</locationX>
+        <locationX>210</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Is_Cart_Created_Date_Equal_Yesterday</targetReference>
+            <targetReference
+      >Is_Cart_Created_Date_Equal_Yesterday</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -104,7 +178,9 @@
         </filters>
         <object>Cart__c</object>
         <schedule>
+            <dayOfMonthToRun>0</dayOfMonthToRun>
             <frequency>Daily</frequency>
+            <frequencyNumber>0</frequencyNumber>
             <startDate>2023-08-31</startDate>
             <startTime>16:30:00.000Z</startTime>
         </schedule>
