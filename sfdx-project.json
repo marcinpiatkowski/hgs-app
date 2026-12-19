@@ -2,11 +2,38 @@
   "packageDirectories": [
     {
       "path": "force-app",
-      "default": true
+      "default": true,
+      "package": "hgs-app",
+      "versionName": "Initial app",
+      "versionNumber": "0.1.0.NEXT",
+      "versionDescription": "Lightning app, flows, email alerts, page layouts, reports and translations of Home & Garden Store",
+      "definitionFile": "config/project-scratch-def.json",
+      "dependencies": [
+        {
+          "package": "FlowActionsBasePack@3.15.0-0"
+        },
+        {
+          "package": "FlowScreenComponentsBasePack@3.2.2-0"
+        },
+        {
+          "package": "datatable@4.1.4-0"
+        },
+        {
+          "package": "hgs-core@0.1.0-1"
+        }
+      ]
     }
   ],
   "name": "hgs-app",
   "namespace": "",
   "sfdcLoginUrl": "https://login.salesforce.com",
-  "sourceApiVersion": "66.0"
+  "sourceApiVersion": "66.0",
+  "packageAliases": {
+    "hgs-app": "0Hoak00000088BhCAI",
+    "FlowActionsBasePack@3.15.0-0": "04t8b000001BTgsAAG",
+    "FlowScreenComponentsBasePack@3.2.2-0": "04t5G000003zgZLQAY",
+    "datatable@4.1.4-0": "04t5G000004J7MxQAK",
+    "hgs-core@0.1.0-1": "04tak000000x0QbAAI",
+    "hgs-app@0.1.0-1": "04tak0000013RBBAA2"
+  }
 }
